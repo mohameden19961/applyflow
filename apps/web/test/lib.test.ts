@@ -8,6 +8,7 @@ import {
   toLocalInput,
 } from '../src/lib/format';
 import { safeNext } from '../src/lib/navigation';
+import { withoutDetails } from '../src/lib/speed-insights';
 import { axisTicks } from '../src/lib/ticks';
 
 // The test runner's time zone is America/New_York (see vite.config.ts), where a
@@ -71,5 +72,21 @@ describe('safeNext', () => {
     for (const unsafe of [null, '', 'https://evil.example', '//evil.example', '/\\evil.example']) {
       expect(safeNext(unsafe)).toBe('/');
     }
+  });
+});
+
+describe('withoutDetails', () => {
+  it.each([
+    ['/applications/0b7c2f3e-1d5a?tab=notes#top', '/applications/[id]'],
+    ['/companies/0b7c2f3e-1d5a', '/companies/[id]'],
+    ['/applications?q=salary+at+acme&status=OFFER', '/applications'],
+    ['/login?next=%2Fapplications%2F0b7c2f3e-1d5a', '/login'],
+    ['/', '/'],
+  ])('reports %s as %s', (address, page) => {
+    const measured = { type: 'vital', url: `https://app.example.com${address}` };
+    expect(withoutDetails(measured)).toEqual({
+      type: 'vital',
+      url: `https://app.example.com${page}`,
+    });
   });
 });

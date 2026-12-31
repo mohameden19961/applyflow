@@ -231,6 +231,7 @@ Migrations run while the previous version is still serving requests, so remove o
 - Changes are only accepted from the app's own origin, on top of the `SameSite` cookie.
 - Sign-in, sign-up and password checks are rate limited. Sign-in errors do not reveal whether an account exists.
 - A Content-Security-Policy only allows scripts, styles and fonts from the app itself.
+- [Speed Insights](https://vercel.com/docs/speed-insights) measures loading times on Vercel only. It is told the kind of page, never which record was open or what was searched for.
 - Input is validated on the server, links must be `http` or `https`, and errors never include internal details.
 
 ## API

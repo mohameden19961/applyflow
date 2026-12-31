@@ -21,6 +21,8 @@ const proxy = {
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // Speed Insights needs a script that only exists on Vercel.
+  define: { 'import.meta.env.ON_VERCEL': JSON.stringify(Boolean(process.env.VERCEL)) },
   // Inlined assets become data: URLs, which the Content-Security-Policy blocks.
   build: { assetsInlineLimit: 0 },
   server: { proxy },
