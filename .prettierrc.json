@@ -1,6 +1,13 @@
 {
   "singleQuote": true,
   "printWidth": 100,
-  "plugins": ["prettier-plugin-tailwindcss"],
-  "tailwindStylesheet": "./apps/web/src/styles.css"
+  "overrides": [
+    {
+      "files": "apps/web/**/*.tsx",
+      "options": {
+        "plugins": ["prettier-plugin-tailwindcss"],
+        "tailwindStylesheet": "./apps/web/src/styles.css"
+      }
+    }
+  ]
 }
