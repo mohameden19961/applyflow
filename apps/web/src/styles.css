@@ -69,6 +69,8 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
+    /* Names and links come from users, and can be longer than a phone is wide. */
+    overflow-wrap: break-word;
     @apply font-sans text-sm antialiased;
   }
   h1,

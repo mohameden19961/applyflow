@@ -66,7 +66,7 @@ export function InterviewItem({ interview, showDate = false }: Props) {
           </p>
         )}
         {(interview.location || interview.interviewers) && (
-          <p className="mt-1 text-[13px] break-words text-ink-2">
+          <p className="mt-1 text-[13px] text-ink-2">
             {interview.location &&
               (isLink(interview.location) ? (
                 <a
@@ -85,7 +85,7 @@ export function InterviewItem({ interview, showDate = false }: Props) {
           </p>
         )}
         {interview.notes && (
-          <p className="mt-1.5 text-[13px] leading-relaxed break-words whitespace-pre-line text-ink-2">
+          <p className="mt-1.5 text-[13px] leading-relaxed whitespace-pre-line text-ink-2">
             {interview.notes}
           </p>
         )}

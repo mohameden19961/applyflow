@@ -29,7 +29,7 @@ export function CompaniesPage() {
       <search className="mb-4 block">
         <SearchInput
           label="Search companies"
-          defaultValue={q}
+          value={q}
           onSearch={(value) => setParams(value ? { q: value } : {}, { replace: true })}
         />
       </search>

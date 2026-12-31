@@ -37,19 +37,19 @@ function Detail({ company }: { company: CompanyDetail }) {
       title={company.name}
       heading={
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold break-words">{company.name}</h1>
+          <h1 className="text-xl font-semibold">{company.name}</h1>
           {(facts || company.website) && (
             <p className="mt-0.5 flex flex-wrap gap-x-3 text-ink-2">
-              {facts}
+              {facts && <span className="min-w-0">{facts}</span>}
               {company.website && (
                 <a
                   href={company.website}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
+                  className="inline-flex max-w-full items-center gap-1 font-medium text-accent hover:underline"
                 >
-                  {linkHost(company.website)}
-                  <ArrowUpRight size={14} aria-hidden />
+                  <span className="min-w-0">{linkHost(company.website)}</span>
+                  <ArrowUpRight size={14} aria-hidden className="shrink-0" />
                 </a>
               )}
             </p>
@@ -72,9 +72,7 @@ function Detail({ company }: { company: CompanyDetail }) {
       <div className="flex flex-col gap-10">
         {company.notes && (
           <Section title="Notes">
-            <p className="max-w-prose leading-relaxed break-words whitespace-pre-line">
-              {company.notes}
-            </p>
+            <p className="max-w-prose leading-relaxed whitespace-pre-line">{company.notes}</p>
           </Section>
         )}
         <Section

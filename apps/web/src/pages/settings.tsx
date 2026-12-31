@@ -67,7 +67,7 @@ const Row = (props: { title: string; description: string; children: ReactNode })
   <section className="grid gap-4 py-7 first:pt-0 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-10">
     <div>
       <h2 className="font-semibold">{props.title}</h2>
-      <p className="mt-1 text-[13px] break-words text-ink-3">{props.description}</p>
+      <p className="mt-1 text-[13px] text-ink-3">{props.description}</p>
     </div>
     <div className="max-w-sm">{props.children}</div>
   </section>

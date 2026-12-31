@@ -51,12 +51,12 @@ function Dashboard({ stats }: { stats: DashboardStats }) {
   return (
     <div className="flex flex-col gap-10">
       <Pipeline byStatus={stats.byStatus} total={stats.total} />
-      <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <WeeklyChart weekly={stats.weekly} />
         <UpNext stats={stats} />
       </div>
       {stats.submitted > 0 && (
-        <div className="grid gap-x-12 gap-y-10 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-2">
           <Conversion stats={stats} />
           <Sources sources={stats.sources} />
         </div>

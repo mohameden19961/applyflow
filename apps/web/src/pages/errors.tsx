@@ -6,7 +6,11 @@ import { EmptyState } from '../components/page';
 export const NotFound = () => (
   <div className="mx-auto max-w-lg p-6 pt-24">
     <title>Page not found · ApplyFlow</title>
-    <EmptyState title="Page not found" action={<ButtonLink to="/">Go to overview</ButtonLink>}>
+    <EmptyState
+      heading="h1"
+      title="Page not found"
+      action={<ButtonLink to="/">Go to overview</ButtonLink>}
+    >
       The address may be mistyped, or the page may have moved.
     </EmptyState>
   </div>
@@ -20,6 +24,7 @@ export function RouteError() {
     <div role="alert" className="mx-auto max-w-lg p-6 pt-24">
       <title>Something went wrong · ApplyFlow</title>
       <EmptyState
+        heading="h1"
         title="This page did not load"
         action={<Button onClick={() => location.reload()}>Reload</Button>}
       >

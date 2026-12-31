@@ -61,7 +61,7 @@ export function ActivityList({ activities }: { activities: Activity[] }) {
           <div className="min-w-0 flex-1">
             <p className="leading-5">{describeActivity(activity)}</p>
             {activity.note && (
-              <p className="mt-1.5 rounded-lg bg-hover px-3 py-2 leading-relaxed break-words whitespace-pre-line">
+              <p className="mt-1.5 rounded-lg bg-hover px-3 py-2 leading-relaxed whitespace-pre-line">
                 {activity.note}
               </p>
             )}

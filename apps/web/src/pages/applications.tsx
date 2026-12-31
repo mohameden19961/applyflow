@@ -6,7 +6,6 @@ import {
 } from '@applyflow/shared';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
-import { useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useShell } from '../components/app-shell';
 import { ApplicationTable } from '../components/application-table';
@@ -61,8 +60,6 @@ export function ApplicationsPage() {
   const { data, isPlaceholderData, isError, error, refetch } = useQuery(
     applicationsQuery(toApiParams(filters)),
   );
-  // Remounts the search box when the filters are cleared from outside it.
-  const [searchKey, setSearchKey] = useState(0);
 
   function setFilter(name: string, value: string) {
     setParams(
@@ -86,9 +83,8 @@ export function ApplicationsPage() {
       <search className="mb-4 flex flex-col gap-3">
         <div className="flex flex-wrap gap-2">
           <SearchInput
-            key={searchKey}
             label="Search applications"
-            defaultValue={filters.q}
+            value={filters.q}
             onSearch={(value) => setFilter('q', value)}
           />
           <Select
@@ -137,16 +133,7 @@ export function ApplicationsPage() {
         isFiltered ? (
           <EmptyState
             title="No matching applications"
-            action={
-              <Button
-                onClick={() => {
-                  setParams({});
-                  setSearchKey((key) => key + 1);
-                }}
-              >
-                Clear filters
-              </Button>
-            }
+            action={<Button onClick={() => setParams({})}>Clear filters</Button>}
           >
             Search covers job titles, companies, locations, sources, descriptions and notes.
           </EmptyState>

@@ -42,7 +42,7 @@ function Detail({ application }: { application: ApplicationDetail }) {
       title={`${application.title} at ${application.company.name}`}
       heading={
         <div className="min-w-0">
-          <h1 className="text-xl font-semibold break-words">{application.title}</h1>
+          <h1 className="text-xl font-semibold">{application.title}</h1>
           <p className="mt-0.5 text-ink-2">
             <Link
               to={`/companies/${application.company.id}`}
@@ -68,7 +68,7 @@ function Detail({ application }: { application: ApplicationDetail }) {
     >
       <StagePicker application={application} />
 
-      <div className="mt-8 grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
+      <div className="mt-8 grid grid-cols-1 gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
         <div className="lg:order-2">
           <Properties application={application} />
         </div>
@@ -205,7 +205,7 @@ function Properties({ application }: { application: ApplicationDetail }) {
           .map(([label, value]) => (
             <div key={label} className="grid grid-cols-[6rem_minmax(0,1fr)] gap-3">
               <dt className="text-ink-3">{label}</dt>
-              <dd className="break-words">{value}</dd>
+              <dd className="min-w-0">{value}</dd>
             </div>
           ))}
       </dl>
@@ -221,7 +221,7 @@ function LongText({ text }: { text: string }) {
   const isLong = text.length > COLLAPSED_LENGTH;
   return (
     <div className="max-w-prose">
-      <p className="leading-relaxed break-words whitespace-pre-line">
+      <p className="leading-relaxed whitespace-pre-line">
         {isLong && !isOpen ? `${text.slice(0, COLLAPSED_LENGTH).trimEnd()}…` : text}
       </p>
       {isLong && (

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
 import { ApiError, errorMessage } from '../lib/api';
 import { cx } from '../lib/cx';
 import { Button, ButtonLink } from './button';
@@ -53,13 +53,16 @@ interface EmptyStateProps {
   children: ReactNode;
   art?: ReactNode;
   action?: ReactNode;
+  /** `h1` when this is all there is on the page. */
+  heading?: 'h1' | 'h2';
 }
 
-export function EmptyState({ title, children, art, action }: EmptyStateProps) {
+export function EmptyState(props: EmptyStateProps) {
+  const { title, children, art, action, heading: Heading = 'h2' } = props;
   return (
     <div className="flex flex-col items-center rounded-xl border border-dashed border-line-strong/50 px-6 py-14 text-center">
       {art && <div className="mb-5">{art}</div>}
-      <h2 className="text-base font-semibold">{title}</h2>
+      <Heading className="text-base font-semibold">{title}</Heading>
       <p className="mt-1.5 max-w-sm leading-relaxed text-pretty text-ink-2">{children}</p>
       {action && <div className="mt-5">{action}</div>}
     </div>
@@ -102,29 +105,45 @@ export function LoadingRows({ rows = 6, className }: { rows?: number; className?
   );
 }
 
-/** A search box that reports its value once typing pauses. */
-export function SearchInput({
-  label,
-  defaultValue,
-  onSearch,
-}: {
+interface SearchInputProps {
   label: string;
-  defaultValue: string;
+  /** The search in effect. It can change from outside, such as by clearing all filters. */
+  value: string;
   onSearch: (value: string) => void;
-}) {
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => clearTimeout(timer.current), []);
+}
+
+/** A search box that waits for a pause in typing. */
+export function SearchInput({ label, value, onSearch }: SearchInputProps) {
+  const [text, setText] = useState(value);
+  const [sent, setSent] = useState(value);
+  const [seen, setSeen] = useState(value);
+  if (value !== seen) {
+    setSeen(value);
+    // Not an echo of what was typed here, so the box has to follow.
+    if (value !== sent) {
+      setText(value);
+      setSent(value);
+    }
+  }
+
+  const send = useEffectEvent((next: string) => {
+    setSent(next);
+    onSearch(next);
+  });
+  useEffect(() => {
+    const next = text.trim();
+    if (next === sent) return;
+    const timer = setTimeout(() => send(next), 250);
+    return () => clearTimeout(timer);
+  }, [text, sent]);
+
   return (
     <input
       type="search"
       aria-label={label}
       placeholder={label}
-      defaultValue={defaultValue}
-      onChange={(event) => {
-        const { value } = event.target;
-        clearTimeout(timer.current);
-        timer.current = setTimeout(() => onSearch(value.trim()), 250);
-      }}
+      value={text}
+      onChange={(event) => setText(event.target.value)}
       className="h-9 w-full rounded-lg border border-line-strong/60 bg-raised px-3 placeholder:text-ink-3 sm:w-72 pointer-coarse:h-11"
     />
   );
