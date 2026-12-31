@@ -96,6 +96,15 @@ describe('updating applications', () => {
     ]);
   });
 
+  it("takes the applied date from the browser, whose day may differ from the server's", async () => {
+    const agent = await signUp();
+    const { id } = await addApplication(agent);
+    const body = { status: 'APPLIED', appliedAt: '2026-01-15' };
+    const updated = await update(agent, id, body);
+    expect(updated.appliedAt).toBe('2026-01-15');
+    expect(updated.activities.map((a) => a.type)).toEqual(['STATUS_CHANGED', 'CREATED']);
+  });
+
   it('checks a partial salary change against the stored range', async () => {
     const agent = await signUp();
     const { id } = await addApplication(agent, { salaryMin: 50_000, salaryMax: 70_000 });

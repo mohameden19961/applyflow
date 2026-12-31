@@ -29,12 +29,13 @@ async function resolveCompany(tx: Transaction, userId: string, name: string) {
 function statusColumns(
   current: { status: ApplicationStatus; appliedAt: Date | null } | null,
   next: ApplicationStatus,
+  appliedAt = today(),
 ) {
   return {
     status: next,
     // An application added as already rejected must have been sent at some point.
     rejectedFrom: next === 'REJECTED' ? (current?.status ?? 'APPLIED') : null,
-    ...(SENT_STATUSES.includes(next) && !current?.appliedAt && { appliedAt: today() }),
+    ...(SENT_STATUSES.includes(next) && !current?.appliedAt && { appliedAt }),
   };
 }
 
@@ -68,12 +69,13 @@ export async function changeStatus(
   tx: Transaction,
   application: Application,
   next: ApplicationStatus,
+  appliedAt?: Date,
 ) {
   if (application.status === next) return application;
   return tx.application.update({
     where: { id: application.id },
     data: {
-      ...statusColumns(application, next),
+      ...statusColumns(application, next, appliedAt),
       activities: {
         create: { type: 'STATUS_CHANGED', fromStatus: application.status, toStatus: next },
       },
@@ -94,7 +96,11 @@ export async function updateApplication(
   }
 
   const { status, companyName, appliedAt, ...fields } = input;
-  if (status) application = await changeStatus(tx, application, status);
+  if (status) {
+    // A date sent along with the move belongs to it, and is not a separate change.
+    const date = appliedAt ? toDate(appliedAt) : undefined;
+    application = await changeStatus(tx, application, status, date);
+  }
 
   const next: Partial<Application> = definedOnly(fields);
   if (appliedAt !== undefined) next.appliedAt = appliedAt ? toDate(appliedAt) : null;
