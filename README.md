@@ -2,6 +2,8 @@
 
 Keep track of every job application, from the first bookmark to the offer: what you applied for, what happens next, and which sources actually lead to interviews.
 
+**Live: [applyflow-seven-phi.vercel.app](https://applyflow-seven-phi.vercel.app)**
+
 [![CI](https://github.com/mohameden19961/applyflow/actions/workflows/ci.yml/badge.svg)](https://github.com/mohameden19961/applyflow/actions/workflows/ci.yml)
 
 ![The overview: applications per stage, applications sent per week, upcoming interviews and follow-ups](docs/overview-light.png)
