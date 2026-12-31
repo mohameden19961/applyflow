@@ -1,6 +1,19 @@
 import { db } from '../db';
 import { ApiError } from './errors';
 
+/**
+ * The part of an address that identifies one visitor. An IPv6 customer is given at least
+ * a /64 network, so counting full addresses would allow an endless supply of attempts.
+ */
+export function visitorNetwork(ip = 'unknown') {
+  const [, ipv4] = /(\d+\.\d+\.\d+\.\d+)$/.exec(ip) ?? [];
+  if (ipv4) return ipv4;
+  if (!ip.includes(':')) return ip;
+  const [head = [], tail] = ip.split('::').map((part) => part.split(':').filter(Boolean));
+  const zeros = Array<string>(Math.max(0, 8 - head.length - (tail?.length ?? 0))).fill('0');
+  return [...head, ...zeros, ...(tail ?? [])].slice(0, 4).join(':');
+}
+
 interface Limit {
   max: number;
   windowSeconds: number;

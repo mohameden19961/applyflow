@@ -11,7 +11,7 @@ import { db } from '../db';
 import { Prisma, type User } from '../generated/prisma/client';
 import { ApiError, invalidFields } from '../lib/errors';
 import { hashPassword, verifyPassword } from '../lib/password';
-import { clearRateLimit, consumeRateLimit } from '../lib/rate-limit';
+import { clearRateLimit, consumeRateLimit, visitorNetwork } from '../lib/rate-limit';
 import { endSession, startSession } from '../lib/session';
 import { parseInput } from '../lib/validate';
 import { authenticate, currentUser } from '../middleware/authenticate';
@@ -39,7 +39,10 @@ export const auth = Router();
 
 auth.post('/register', async (req, res) => {
   const input = parseInput(registerSchema, req.body);
-  await consumeRateLimit(`register:${req.ip}`, { max: 20, windowSeconds: 60 * MINUTE });
+  await consumeRateLimit(`register:${visitorNetwork(req.ip)}`, {
+    max: 20,
+    windowSeconds: 60 * MINUTE,
+  });
 
   const passwordHash = await hashPassword(input.password);
   try {
@@ -61,8 +64,9 @@ auth.post('/register', async (req, res) => {
 
 auth.post('/login', async (req, res) => {
   const input = parseInput(loginSchema, req.body);
-  const accountKey = `login:${req.ip}:${input.email}`;
-  await consumeRateLimit(`login:${req.ip}`, { max: 60, windowSeconds: 15 * MINUTE });
+  const visitor = visitorNetwork(req.ip);
+  const accountKey = `login:${visitor}:${input.email}`;
+  await consumeRateLimit(`login:${visitor}`, { max: 60, windowSeconds: 15 * MINUTE });
   await consumeRateLimit(accountKey, { max: 10, windowSeconds: 15 * MINUTE });
 
   const user = await db.user.findUnique({ where: { email: input.email } });

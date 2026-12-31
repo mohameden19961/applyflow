@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { ApplicationSummary } from './applications';
-import { optionalText, optionalUrl, requiredText } from './fields';
+import { optionalText, optionalUrl, requiredText, text } from './fields';
 
 export const createCompanySchema = z.object({
   name: requiredText('a company name', 120),
@@ -14,7 +14,7 @@ export type CreateCompanyInput = z.infer<typeof createCompanySchema>;
 export const updateCompanySchema = createCompanySchema.partial();
 export type UpdateCompanyInput = z.infer<typeof updateCompanySchema>;
 
-export const companyQuerySchema = z.object({ q: z.string().trim().max(200).optional() });
+export const companyQuerySchema = z.object({ q: text().max(200).optional() });
 
 export interface Company {
   id: string;

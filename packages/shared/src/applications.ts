@@ -9,7 +9,7 @@ import {
   type SalaryPeriod,
   type WorkMode,
 } from './enums';
-import { calendarDate, optionalText, optionalUrl, requiredText } from './fields';
+import { calendarDate, optionalText, optionalUrl, requiredText, text } from './fields';
 import type { Interview } from './interviews';
 
 const salaryAmount = z
@@ -83,7 +83,7 @@ const commaSeparated = <T extends z.ZodType>(item: T) =>
   );
 
 export const applicationQuerySchema = z.object({
-  q: z.string().trim().max(200).optional(),
+  q: text().max(200).optional(),
   status: commaSeparated(z.enum(APPLICATION_STATUSES)),
   workMode: commaSeparated(z.enum(WORK_MODES)),
   companyId: z.uuid().optional(),

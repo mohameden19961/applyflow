@@ -1,18 +1,24 @@
 import { z } from 'zod';
 
-/** Trimmed text that must not be blank. */
-export const requiredText = (label: string, max: number) =>
+/**
+ * Trimmed text. NUL characters are dropped: PostgreSQL cannot store them, and text
+ * copied from a PDF sometimes has them.
+ */
+export const text = (error?: string) =>
   z
-    .string({ error: `Enter ${label}.` })
-    .trim()
+    .string(error === undefined ? undefined : { error })
+    .overwrite((value) => value.replaceAll('\u0000', ''))
+    .trim();
+
+/** Text that must not be blank. */
+export const requiredText = (label: string, max: number) =>
+  text(`Enter ${label}.`)
     .min(1, `Enter ${label}.`)
     .max(max, `Keep this under ${max.toLocaleString('en-US')} characters.`);
 
-/** Trimmed text where a blank value clears the field. */
+/** Text where a blank value clears the field. */
 export const optionalText = (max: number) =>
-  z
-    .string()
-    .trim()
+  text()
     .max(max, `Keep this under ${max.toLocaleString('en-US')} characters.`)
     .transform((value) => (value === '' ? null : value))
     .nullish();
@@ -20,9 +26,7 @@ export const optionalText = (max: number) =>
 /** Restricting the protocol keeps `javascript:` links out of the database. */
 export const optionalUrl = z
   .union([
-    z
-      .string()
-      .trim()
+    text()
       .length(0)
       .transform(() => null),
     z.url({
