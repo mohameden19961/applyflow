@@ -55,7 +55,7 @@ export function InterviewItem({ interview, showDate = false }: Props) {
           {type}
         </p>
         {application && (
-          <p className="truncate text-ink-2">
+          <p className="text-ink-2">
             <Link
               to={`/applications/${application.id}`}
               className="underline decoration-line-strong/50 underline-offset-3 hover:decoration-ink"
