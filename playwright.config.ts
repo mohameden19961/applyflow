@@ -23,7 +23,6 @@ export default defineConfig({
     baseURL: `http://localhost:${WEB_PORT}`,
     locale: 'en-US',
     timezoneId: 'America/New_York',
-    trace: 'on-first-retry',
     ...(executablePath && { launchOptions: { executablePath } }),
   },
   projects: [

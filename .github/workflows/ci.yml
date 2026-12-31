@@ -49,3 +49,35 @@ jobs:
       - name: Migrations match the Prisma schema
         run: npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code
       - run: npm test
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: applyflow
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: applyflow_e2e
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U applyflow"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://applyflow:ci-only-password@localhost:5432/applyflow_e2e
+      E2E_DATABASE_URL: postgresql://applyflow:ci-only-password@localhost:5432/applyflow_e2e
+      # Makes the production build script apply the migrations, as it does on Vercel.
+      RUN_MIGRATIONS: 'true'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build:vercel
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
