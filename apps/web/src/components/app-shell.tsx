@@ -21,7 +21,7 @@ import {
 } from 'react-router';
 import { api } from '../lib/api';
 import { cx } from '../lib/cx';
-import { queryClient, sessionQuery } from '../lib/queries';
+import { endSession, sessionQuery } from '../lib/queries';
 import { ApplicationDialog } from './application-dialog';
 import { Button, IconButton } from './button';
 import { Logo } from './logo';
@@ -47,12 +47,6 @@ interface ShellContext {
   openNewApplication: () => void;
 }
 export const useShell = () => useOutletContext<ShellContext>();
-
-/** Forgets everything about the user, so nothing is left for the next one. */
-export function clearSession() {
-  queryClient.clear();
-  queryClient.setQueryData(sessionQuery.queryKey, null);
-}
 
 /** The frame around every page that needs an account. */
 export function AppShell() {
@@ -180,7 +174,7 @@ function SignOutButton() {
   async function signOut() {
     try {
       await api('/auth/logout', { method: 'POST' });
-      clearSession();
+      await endSession();
     } catch {
       // The cookie is HTTP-only, so only the server can remove it.
       toast('You are still signed in. Check your connection and try again.', { isError: true });

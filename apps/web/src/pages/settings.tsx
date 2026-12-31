@@ -7,7 +7,7 @@ import {
 } from '@applyflow/shared';
 import { Monitor, Moon, Sun, type LucideIcon } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
-import { clearSession, useShell } from '../components/app-shell';
+import { useShell } from '../components/app-shell';
 import { Button } from '../components/button';
 import { Dialog, DialogBody, DialogFooter } from '../components/dialog';
 import { FormError, TextField } from '../components/field';
@@ -15,7 +15,7 @@ import { Page } from '../components/page';
 import { toast } from '../components/toast';
 import { api, errorMessage } from '../lib/api';
 import { useForm } from '../lib/form';
-import { queryClient, sessionQuery } from '../lib/queries';
+import { endSession, startSession, useWrite } from '../lib/queries';
 import { setTheme, useTheme, type ThemeChoice } from '../lib/theme';
 
 export function SettingsPage() {
@@ -25,7 +25,7 @@ export function SettingsPage() {
   async function signOut(path: '/auth/logout' | '/auth/logout-all') {
     try {
       await api(path, { method: 'POST' });
-      clearSession();
+      await endSession();
     } catch (error) {
       toast(errorMessage(error), { isError: true });
     }
@@ -74,11 +74,13 @@ const Row = (props: { title: string; description: string; children: ReactNode })
 );
 
 function ProfileForm({ user }: { user: User }) {
+  const save = useWrite((body: unknown) =>
+    api<{ user: User }>('/auth/me', { method: 'PATCH', body }),
+  );
   const { errors, formError, isSubmitting, formProps } = useForm({
     schema: updateProfileSchema,
     submit: async (body) => {
-      const result = await api<{ user: User }>('/auth/me', { method: 'PATCH', body });
-      queryClient.setQueryData(sessionQuery.queryKey, result.user);
+      startSession((await save.mutateAsync(body)).user);
       toast('Name saved');
     },
   });
@@ -136,10 +138,11 @@ function ThemePicker() {
 
 function PasswordForm({ email }: { email: string }) {
   const formRef = useRef<HTMLFormElement>(null);
+  const save = useWrite((body: unknown) => api('/auth/password', { method: 'POST', body }));
   const { errors, formError, isSubmitting, formProps } = useForm({
     schema: changePasswordSchema,
     submit: async (body) => {
-      await api('/auth/password', { method: 'POST', body });
+      await save.mutateAsync(body);
       formRef.current?.reset();
       toast('Password changed');
     },
@@ -174,17 +177,18 @@ function PasswordForm({ email }: { email: string }) {
 }
 
 function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
+  const remove = useWrite((body: unknown) => api('/auth/me', { method: 'DELETE', body }));
   const { errors, formError, isSubmitting, formProps } = useForm({
     schema: deleteAccountSchema,
     submit: async (body) => {
-      await api('/auth/me', { method: 'DELETE', body });
-      clearSession();
+      await remove.mutateAsync(body);
+      await endSession();
       toast('Your account was deleted');
     },
   });
   return (
     <Dialog title="Delete your account?" onClose={onClose}>
-      <form {...formProps}>
+      <form {...formProps} className="flex min-h-0 flex-1 flex-col">
         <DialogBody>
           <p className="leading-relaxed text-ink-2">
             Your applications, interviews, companies and notes are deleted right away and cannot be

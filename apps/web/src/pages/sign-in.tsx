@@ -9,10 +9,7 @@ import { StageArt } from '../components/stage-art';
 import { api } from '../lib/api';
 import { useForm } from '../lib/form';
 import { safeNext } from '../lib/navigation';
-import { queryClient, sessionQuery } from '../lib/queries';
-
-const startSession = ({ user }: { user: User }) =>
-  queryClient.setQueryData(sessionQuery.queryKey, user);
+import { sessionQuery, startSession } from '../lib/queries';
 
 /** Sends people who are already signed in, or just became so, on their way. */
 function SignInLayout({ title, children }: { title: string; children: ReactNode }) {
@@ -58,7 +55,7 @@ export function LoginPage() {
   const { errors, formError, isSubmitting, formProps } = useForm({
     schema: loginSchema,
     submit: async (body) =>
-      startSession(await api<{ user: User }>('/auth/login', { method: 'POST', body })),
+      startSession((await api<{ user: User }>('/auth/login', { method: 'POST', body })).user),
   });
   return (
     <SignInLayout title="Sign in">
@@ -97,7 +94,7 @@ export function RegisterPage() {
   const { errors, formError, isSubmitting, formProps } = useForm({
     schema: registerSchema,
     submit: async (body) =>
-      startSession(await api<{ user: User }>('/auth/register', { method: 'POST', body })),
+      startSession((await api<{ user: User }>('/auth/register', { method: 'POST', body })).user),
   });
   return (
     <SignInLayout title="Create your account">

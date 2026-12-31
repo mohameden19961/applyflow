@@ -13,6 +13,7 @@ import {
   QueryCache,
   QueryClient,
   queryOptions,
+  type QueryKey,
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query';
@@ -26,7 +27,7 @@ export const queryClient: QueryClient = new QueryClient({
   queryCache: new QueryCache({
     // The session ended elsewhere: showing the sign-in page is the only useful response.
     onError: (error) => {
-      if (isSignedOut(error)) queryClient.setQueryData(sessionQuery.queryKey, null);
+      if (isSignedOut(error)) void endSession();
     },
   }),
   defaultOptions: {
@@ -41,16 +42,39 @@ export const queryClient: QueryClient = new QueryClient({
 /** The signed-in user, or `null`. */
 export const sessionQuery = queryOptions({
   queryKey: ['session'],
-  queryFn: async ({ signal }): Promise<User | null> => {
-    try {
-      return (await api<{ user: User }>('/auth/me', { signal })).user;
-    } catch (error) {
-      if (isSignedOut(error)) return null;
-      throw error;
-    }
+  queryFn: async ({ signal, client }): Promise<User | null> => {
+    const known = client.getQueryData<User | null>(['session']);
+    const user = await fetchUser(signal);
+    // Another tab may have signed out, or signed in as someone else.
+    if (known && known.id !== user?.id) forgetUserData();
+    return user;
   },
   staleTime: 5 * 60_000,
+  refetchOnWindowFocus: 'always',
 });
+
+async function fetchUser(signal: AbortSignal) {
+  try {
+    return (await api<{ user: User }>('/auth/me', { signal })).user;
+  } catch (error) {
+    if (isSignedOut(error)) return null;
+    throw error;
+  }
+}
+
+const isUserData = (query: { queryKey: QueryKey }) => query.queryKey[0] !== 'session';
+
+const forgetUserData = () => queryClient.removeQueries({ predicate: isUserData });
+
+export const startSession = (user: User) => queryClient.setQueryData(sessionQuery.queryKey, user);
+
+/** Shows the sign-in page, and leaves nothing behind for the next person on this tab. */
+export async function endSession() {
+  // A session check that is still under way must not sign the user back in.
+  await queryClient.cancelQueries();
+  queryClient.setQueryData(sessionQuery.queryKey, null);
+  forgetUserData();
+}
 
 export const statsQuery = () => {
   const today = localToday();
@@ -103,10 +127,10 @@ export function useWrite<TInput, TResult = void>(write: (input: TInput) => Promi
   return useMutation({
     mutationFn: write,
     onError: (error) => {
-      if (isSignedOut(error)) client.setQueryData(sessionQuery.queryKey, null);
+      if (isSignedOut(error)) void endSession();
     },
     onSettled: () => {
-      void client.invalidateQueries({ predicate: (query) => query.queryKey[0] !== 'session' });
+      void client.invalidateQueries({ predicate: isUserData });
     },
   });
 }
