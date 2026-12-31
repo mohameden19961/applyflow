@@ -1,0 +1,191 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../apps/api/src/generated/prisma"
+  runtime      = "nodejs"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ApplicationStatus {
+  WISHLIST
+  APPLIED
+  INTERVIEW
+  OFFER
+  REJECTED
+
+  @@map("application_status")
+}
+
+enum WorkMode {
+  REMOTE
+  HYBRID
+  ONSITE
+
+  @@map("work_mode")
+}
+
+enum SalaryPeriod {
+  YEAR
+  MONTH
+  HOUR
+
+  @@map("salary_period")
+}
+
+enum InterviewType {
+  SCREENING
+  TECHNICAL
+  BEHAVIORAL
+  PANEL
+  FINAL
+  OTHER
+
+  @@map("interview_type")
+}
+
+enum InterviewStatus {
+  SCHEDULED
+  COMPLETED
+  CANCELLED
+
+  @@map("interview_status")
+}
+
+enum ActivityType {
+  CREATED
+  STATUS_CHANGED
+  UPDATED
+  NOTE
+  INTERVIEW_SCHEDULED
+  INTERVIEW_UPDATED
+  INTERVIEW_COMPLETED
+  INTERVIEW_CANCELLED
+  INTERVIEW_REMOVED
+
+  @@map("activity_type")
+}
+
+model User {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  /// Always stored trimmed and lower-cased.
+  email        String   @unique
+  name         String
+  passwordHash String   @map("password_hash")
+  /// Part of every session token. Incrementing it signs the user out everywhere.
+  tokenVersion Int      @default(0) @map("token_version")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  companies    Company[]
+  applications Application[]
+
+  @@map("users")
+}
+
+model Company {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  name           String
+  /// Case- and whitespace-insensitive form of `name`, used to prevent duplicates.
+  normalizedName String   @map("normalized_name")
+  website        String?
+  industry       String?
+  location       String?
+  notes          String?
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications Application[]
+
+  @@unique([userId, normalizedName])
+  @@map("companies")
+}
+
+model Application {
+  id             String             @id @default(uuid(7)) @db.Uuid
+  userId         String             @map("user_id") @db.Uuid
+  companyId      String             @map("company_id") @db.Uuid
+  title          String
+  status         ApplicationStatus  @default(WISHLIST)
+  /// The stage an application was in when it was rejected. Lets conversion rates
+  /// count rejected applications that had reached an interview or offer.
+  rejectedFrom   ApplicationStatus? @map("rejected_from")
+  workMode       WorkMode           @default(REMOTE) @map("work_mode")
+  location       String?
+  jobUrl         String?            @map("job_url")
+  source         String?
+  salaryMin      Int?               @map("salary_min")
+  salaryMax      Int?               @map("salary_max")
+  salaryCurrency String             @default("USD") @map("salary_currency") @db.Char(3)
+  salaryPeriod   SalaryPeriod       @default(YEAR) @map("salary_period")
+  jobDescription String?            @map("job_description")
+  notes          String?
+  appliedAt      DateTime?          @map("applied_at") @db.Date
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime           @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company    Company     @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  interviews Interview[]
+  activities Activity[]
+
+  @@index([userId, status])
+  @@index([userId, updatedAt])
+  @@index([userId, appliedAt])
+  @@index([companyId])
+  @@map("applications")
+}
+
+model Interview {
+  id              String          @id @default(uuid(7)) @db.Uuid
+  applicationId   String          @map("application_id") @db.Uuid
+  type            InterviewType
+  status          InterviewStatus @default(SCHEDULED)
+  scheduledAt     DateTime        @map("scheduled_at") @db.Timestamptz(3)
+  durationMinutes Int             @map("duration_minutes")
+  /// A meeting link or a street address.
+  location        String?
+  interviewers    String?
+  notes           String?
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, scheduledAt])
+  @@index([scheduledAt])
+  @@map("interviews")
+}
+
+/// Append-only history of an application.
+model Activity {
+  id            String             @id @default(uuid(7)) @db.Uuid
+  applicationId String             @map("application_id") @db.Uuid
+  type          ActivityType
+  fromStatus    ApplicationStatus? @map("from_status")
+  toStatus      ApplicationStatus? @map("to_status")
+  changedFields String[]           @default([]) @map("changed_fields")
+  note          String?
+  interviewType InterviewType?     @map("interview_type")
+  interviewAt   DateTime?          @map("interview_at") @db.Timestamptz(3)
+  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, createdAt])
+  @@map("activities")
+}
+
+/// Fixed-window counters. Serverless instances share no memory, so limits live here.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime @map("reset_at") @db.Timestamptz(3)
+
+  @@index([resetAt])
+  @@map("rate_limits")
+}

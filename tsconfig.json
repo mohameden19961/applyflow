@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "types": ["node"], "lib": ["ES2023", "DOM"] },
+  "include": ["prisma.config.ts", "prisma/*.ts", "playwright.config.ts", "e2e/**/*.ts"]
+}

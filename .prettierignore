@@ -1,0 +1,8 @@
+node_modules
+dist
+.vercel
+package-lock.json
+apps/api/src/generated
+prisma/migrations
+playwright-report
+test-results
